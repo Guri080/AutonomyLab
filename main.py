@@ -1,18 +1,24 @@
 import pygame
 import numpy as np
 from robot import Robot
+from controller import Controller
 
 def main():
 
     blue = (0, 0, 255)
     red = (255, 0, 0)
+    green = (0, 255, 0)
+    # x, y, theta
+    robot_pose = (400, 300, 0)
+    # x, y
+    target = (700, 400)
     length = 25
         
     pygame.init()
 
-    bot = Robot(x = 400,
-                y = 300,
-                theta= 0)
+    bot = Robot(*robot_pose)
+
+    controller = Controller(*target)
     clock = pygame.time.Clock()
 
     screen = pygame.display.set_mode((800, 600))
@@ -28,21 +34,12 @@ def main():
         screen.fill((255, 255, 255))
 
         dt = clock.tick(60) / 1000.0
-
-        keys = pygame.key.get_pressed()
-
-        v, w = 5, 5
-        if keys[pygame.K_UP]:
-            v = 100
-        if keys[pygame.K_DOWN]:
-            v = -100
-        if keys[pygame.K_LEFT]:
-            w = 1
-        if keys[pygame.K_RIGHT]:
-            w = -1
+        v, w = 0, 0
+        v, w = controller.motion(*bot.get_postion())
 
         bot.move(v, w, dt=dt)
 
+        # robot
         pygame.draw.circle(
             screen,
             blue,
@@ -50,6 +47,7 @@ def main():
             15
         )
 
+        # robot direction
         pygame.draw.line(
             screen,
             red,
@@ -60,6 +58,15 @@ def main():
             ),
             3
         )
+
+        # target
+        pygame.draw.circle(
+            screen,
+            green,
+            (target[0], 600 - target[1]),
+            15
+        )
+
         pygame.display.flip()
 
 
